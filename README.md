@@ -151,8 +151,9 @@ First published version
 ![FATLSDIR G4B auto ls directory parsing on non-fat file systems I](https://github.com/user-attachments/assets/a65ae499-cab8-4c75-92f8-d83d2c633a2f)
 
 ### Bugfixes on Version 0.3:
-#### No 'overshoot' with switch /maxbyte:n anymore, also watch fix of Total space above 953GB (on fake Ramdrive)
+#### No 'overshoot' with switch /maxbyte:n anymore, also watch fix of Total space above 953GB (on fake 1TB grub4dos Ram-drive)
 <img width="757" height="834" alt="afbeelding" src="https://github.com/user-attachments/assets/df7899d1-4bb3-41e5-b06d-5b84bbcd7b37" />
+#### Use of '=', ' =' and '= ' in PATH and in Switches on command-line
+<img width="602" height="1087" alt="afbeelding" src="https://github.com/user-attachments/assets/e3125681-8b93-4d6a-a4a0-96c9c5023edd" />
 
-#### ...
 
