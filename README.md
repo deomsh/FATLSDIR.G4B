@@ -106,6 +106,7 @@ See: https://github.com/deomsh/LIST.G4B
 Version 0.3  
 NEW: test if name-part used within 'PATH/FILE' exists if on command-line  
 NEW: Grubutil 'fat' not unloaded afterwards if already loaded with insmod before use of FATLSDIR.G4B  
+NEW: Switch '/maxsize:n'
 BUGFIX: overshoot with switch /maxbyte:n  
 BUGFIX: Total space '0' in echo of free/total space above 953GB  
 BUGFIX: use of ' =' of '= ' in 'PATH/FILE' or in Switches '/[-]x:chars' or '/[-]y:DIR' on command-line  
