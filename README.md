@@ -1,10 +1,9 @@
-## FATLSDIR.G4B v0.2 (20250730)
+## FATLSDIR.G4B v0.3 (20270101)
 
 <pre><code>Functions: front-end for Grubutil 'FAT' function 'dir' or for 'ls'  
 FATLSDIR.G4B [--mdbase=sector] [DEVICE][/PATH/][FILE] switches  
 FATLSDIR.G4B /? (this text)  
-DIR files on DEVICE. If DEVICE and/or PATH omitted: on ROOT  
-DIR on hidden partitions too! *  
+DIR files on (hidden) DEVICE. If DEVICE and/or PATH omitted: on ROOT  
 On FAT partitions: default 8+3 File Names (or use /lfn[:]case, see there)  
 Arguments space-separated! Switches: lower/uppercase free  
 --mdbase=sector changes (md)-startsector in use (default=0x3000) **  
@@ -58,18 +57,19 @@ LS Directory Parser Switches: /lfn|/sfn /a:[-]d /l|u /f /$ /l+f *
 ** LFN in PATH/FILE with spaces between "quotes" or use escaped '\ ' ('\=' too)  
 3* (Self-declared) Experts only! $-(meta)files can grow above 4GB  
 
-Special Switches: /nocase /dirsize:n /maxfiles:N /maxbyte:n /size:n  
+Other Switches: /nocase /semicol /dirsize:n /maxfiles:N /maxbyte:n /[max]size:n  
 /nocase = set case-sensitive File Systems to case-insensitive  
 /semicol = do not remove file-number suffixes, on ISO-9660 and UDF only  
 /dirsize:N = max number of files parsed in each directory. Takes 'Nk' too  
 /maxfiles:N = max total number of files parsed - takes 'Nk' & 'Nm' too  
 /maxbyte:n = max total bytes parsed - takes 'nk' bytes and 'nm' bytes too  
 /size:n = only files with filesize 'n' bytes showed - takes 'nk/nm' bytes too *  
+/maxsize:n = only files with filesize <= 'n' bytes showed - takes 'nk/nm' bytes *    
 *  /a:-d is auto-set (not working with: /a:[-]d[-]a[-]r[-]s[-]h and /a:[-]d)  
 
 Remarks:  
 Key 'Escape' can be used to interrupt parsing, with quit/ continue dialog (NOT on Grub4dos for UEFI)  
-File versions: Grubutil FAT and Grub4Dos 0.4.6a, Grub4dos for UEFI (watch FAT!)  
+File versions: Grubutil FAT and Grub4Dos 0.4.6a, Grub4dos for UEFI (watch other Grubutil 'fat'!)  
 Found not compatible with Grub4Dos 0.4.5b / Grub4Dos 0.4.5c / Grub4efi textmode  
 FAT needed, searched in %^~dp0, (bd), ROOT: /, /boot/grub/, /grub/ and /g4dll/  
 Grud4dos for UEFI soon 'out of malloc memory' (latest version 20240901)  
@@ -97,7 +97,22 @@ Example FATLSDIR.G4B "(hd0,0)/Program Files/" /maxfiles:2000 /s /lfn
 Example FATLSDIR.G4B (hd0,0) /maxbyte:64m /s  
 Example FATLSDIR.G4B (hd0,0)/WINDOWS/ /size:0 /s /lfn</code></pre>    
 
+#### Related
+LIST.G4B is another directory parser, fully ls-based and with Switches in Linux-style.  
+Wildcard '?' and more sorting functions included than in FATLSDIR.G4B.  
+See: https://github.com/deomsh/LIST.G4B  
+
 ### HISTORY
+Version 0.3  
+NEW: test if name-part used within 'PATH/FILE' exists if on command-line  
+NEW: Grubutil 'fat' not unloaded afterwards if already loaded with insmod before use of FATLSDIR.G4B  
+BUGFIX: overshoot with switch /maxbyte:n  
+BUGFIX: Total space '0' in echo of free/total space above 953GB  
+BUGFIX: use of ' =' of '= ' in 'PATH/FILE' or in Switches '/[-]x:chars' or '/[-]y:DIR' on command-line  
+BUGFIX: use of '=' with wildcard in last directory in PATH on command-line  
+BUGFIX: Grubutil 'fat' not searched if FATLSDIR.G4B started from other partition/volume  
+BUGFIX: various echo-related  
+
 Version 0.2  
 BUG: overshoot with switch /maxbyte:n is NOT fixed! (as such harmless - substract filesize of last shown file)  
 NEW: test if exist name-part with PATH/ FILE on command-line  
@@ -114,7 +129,7 @@ Version 0.1
 First published version  
 
 ### SCREENSHOTS
-![TEXTSTAT G4B FATLSDIR G4B](https://github.com/user-attachments/assets/0b0c08dd-3bac-49fb-9d06-e5f50f27f8cb)
+<img width="750" height="548" alt="afbeelding" src="https://github.com/user-attachments/assets/644496d3-107f-47a0-b0d6-d1d62a6a1a4a" />
 
 #### FAT and ls directory parsing on ROOT (switch /lfn needed on fat only)
 
@@ -152,8 +167,11 @@ First published version
 
 ### Bugfixes on Version 0.3:
 #### No 'overshoot' with switch /maxbyte:n anymore, also watch fix of Total space above 953GB (on fake 1TB grub4dos Ram-drive)
+
 <img width="757" height="834" alt="afbeelding" src="https://github.com/user-attachments/assets/df7899d1-4bb3-41e5-b06d-5b84bbcd7b37" />
+
 #### Use of '=', ' =' and '= ' in PATH and in Switches on command-line
+
 <img width="602" height="1087" alt="afbeelding" src="https://github.com/user-attachments/assets/e3125681-8b93-4d6a-a4a0-96c9c5023edd" />
 
 
