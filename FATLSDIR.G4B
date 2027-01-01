@@ -1,5 +1,6 @@
 !BAT
-#-#+ FATLSDIR.G4B v0.2 (20250730), by deomsh. Based on copyFF.bat (:cpa & :copyfiles & :sub-dir => originator of call's seems to be Chenall)
+#-#+ FATLSDIR.G4B v0.3 (20270101), by deomsh.
+#-# Based on copyFF.bat (:cpa & :copyfiles & :sub-dir => originator of call's seems to be Chenall)
 if not exist @uefi &; setlocal && set /a version=*0x8278&0xFFFFFFFF > nul &; if %version%>=20170505 && endlocal ! echo Grub4dos version %version% too old, use version 20170505 or later && endlocal && goto :eof
 setlocal && set *
 debug status | set debugsts= ;; set debugsts=%debugsts:~-1,1% ;; debug 1 ;; debug msg=3
@@ -40,10 +41,8 @@ if %LFN%==/LFN:@ &; if not exist b if not exist w || echo && echo Switch /sfn:@ 
 :predir
 echo -n > (md)%basemem%+1
 if exist name1 && call Fn.11 "%name1%" "?" && echo && echo Wildcard '?' not supperted => FATLSDIR.G4B /? && echo && set result=0 && goto :eov
-if exist name1 && call Fn.11 "%name1%" "=" && echo -e "%name1%" > (md)%basemem%+1 && cat --locate=\x3D --replace=\x3F (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set name1= &; set "name1=%name1:~1,-1%"
 if exist name1 && call Fn.11 "%name1%" "*" && call :prsname1
 if exist ext1 && call Fn.11 "%ext1%" "?" && echo && echo Wildcard '?' not supperted => FATLSDIR.G4B /? && echo && set result=0 && goto :eov
-if exist ext1 && call Fn.11 "%ext1%" "=" && echo -e "%ext1%" > (md)%basemem%+1 && cat --locate=\x3D --replace=\x3F (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set ex1= &; set "ext1=%ext1:~1,-1%"
 if exist ext1 && call Fn.11 "%ext1%" "*" && call :prsext1
 if exist wcn && if exist wcx && set file=1
 if exist wcn && if not exist wcx && set "wcx=*" && set file=1
@@ -113,6 +112,7 @@ if exist y && if not exist s && set dir=1
 if exist dirsize && set b=
 if exist maxfiles && set b=
 if exist maxbyte && set b=
+if exist maxsize && set b=
 if not exist sdir && goto :setsource
 ## LS-spaces
 if exist ls && call :lsspaces "%sdir%" "sdir"
@@ -127,7 +127,7 @@ endlocal && set "sdir=%sd%" && set "z=%z%" && set /u "sdsfn=%sdsfn%" && set dir=
 call Fn.11 "%sdir%/%z%" "*" && echo && echo Wildcard '*' allowed as last char of last directory only => FATLSDIR.G4B /? && echo && set result=0 && goto :eov
 if not exist SFN && set sdsfn= &; if "%sdlfn%"==" /" && set sdlfn= && set hash=
 set %casearg% "sdir=%sdir%"
-echo -n > (md)%basemem%+1 && echo -e "%sdir%" > (md)%basemem%+1 && cat --locate=\x3F --replace=\x3D (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set sdir= &; set "sdir=%sdir:~1,-1%" && echo -n > (md)%basemem%+1
+if exist sdir &; call Fn.11 "%sdir%" "\x3F" &; echo -n > (md)%basemem%+1 && echo -e "%sdir%" > (md)%basemem%+1 && cat --locate=\x3F --replace=\x3D (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set sdir= &; set "sdir=%sdir:~1,-1%" && echo -n > (md)%basemem%+1
 if not exist SFN && set sdsfn=
 if not exist z && if exist sdir && ls %sdev%/"%sdir:~1%"/ > nul || echo && echo Directory$[0x00]"$[]%sdev%%%sdir%$[0x00]"$[]does not exist or is empty && echo && set result=0 && goto :eov
 if exist z && if exist sdir && ls %sdev%/"%sdir:~1%/%z%" > nul || echo && echo Directories$[0x00]"$[]%sdev%%%sdir%/%z%%*$[0x00]"$[]do not exist or are empty && echo && set result=0 && goto :eov
@@ -196,7 +196,7 @@ if %ls%==/ls && if exist z && set sd= && call :lssubs &; goto :exit
 if %ls%==/ls && goto :exit
 ## fd-based directory-parsing
 ## Seems to be max. in Vbox: 14 x 256 sectors above 0x3000+256. Try for 15 x...
-## parsesec:SetTo# 15 x 256 =3840 [-1]
+## SetTo# 15 x 256 =3840 [-1]
 if not exist ls && if exist b && if exist p && echo && echo
 set /A parsesec=3839 > nul
 set /A ddifsect=%parsesec%+1 > nul
@@ -210,6 +210,8 @@ if exist y && if not "%y:~1,1%"=="-" && call :fdsubs
 if exist y && if not "%y:~1,1%"=="-" && goto :exit
 if exist z && call :fdsubs
 goto :exit
+:eov
+goto :end
 #----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # SUB-ROUTINES
 #----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -223,7 +225,6 @@ echo -e "%arg%" > (md)%basemem%+1
 if not exist ARG1 && if not "%arg:~0,3%"=="-y:" && cat --locate=\x2F (md)%basemem%+1 > nul && echo && echo Switch: "/%arg%" is not valid && set result=0 && goto :eof
 ## Spaces =20 allowed in switch "x" and switch "y" if between double-quotes!
 if not "%arg:~0,1%"=="x" && if not "%arg:~0,1%"=="y" && cat --locate=\x20 (md)%basemem%+1 > nul && echo && echo Switch: "/%arg%" with spaces is not valid && set result=0 && goto :eof
-cat --locate=\x3D --replace=\x3F (md)%basemem%+1 > nul
 cat (md)%basemem%+1 | set arg= &; set "arg=%arg:~1,-1%"
 if not exist q && if /i %arg%==q && set "q=/q" &; if exist ARG1 && set ARG1= && set name1= && set ext1= && shift && goto :optargs ! shift && goto :optargs
 if not exist p && if /i %arg%==p && set p=/p &; if exist ARG1 && set ARG1= && set name1= && set ext1= && shift && goto :optargs ! shift && goto :optargs
@@ -254,6 +255,7 @@ if not exist LF && if /i %arg%==l+f && set "LF=/LF" &; if exist ARG1 && set ARG1
 if not exist nocase && if /i %arg%==nocase && set "nocase=/nocase" &; if exist ARG1 && set ARG1= && set name1= && set ext1= && shift && goto :optargs ! shift && goto :optargs
 if not exist semicol && if /i %arg%==semicol && set "semicol=/semicol" &; if exist ARG1 && set ARG1= && set name1= && set ext1= && shift && goto :optargs ! shift && goto :optargs
 if not exist a && if /i %arg:~0,5%==size: && if not /i "%arg:~5%"=="" && set /a size=%arg:~5% > nul && set a=-d &; if exist ARG1 && set ARG1= && set name1= && set ext1= && shift && goto :optargs ! shift && goto :optargs
+if not exist maxsize && if /i %arg:~0,8%==maxsize: && if not /i "%arg:~8%"=="" && set /a maxsize=%arg:~8%+1 > nul &; if exist ARG1 && set ARG1= && set name1= && set ext1= && shift && goto :optargs ! shift && goto :optargs
 echo &; if "%~2"=="" && echo Switch '%~1' is invalid ! echo Invalid switch(es) on command-line in: %*
 set result=0 && goto :eof
 ::
@@ -317,8 +319,8 @@ goto :spaceloop
 if "%~1"=="" &; if not %tilde%==Y && set sdlfn= ! set hash=Y
 if "%~1"=="" && goto :eof
 set arg= && set argname= && set argext= && set argtilde=
-set "argname=%~n1"
-set "argext=%~x1"
+set "argname=%~n1" &; if exist argname && call Fn.11 "%argname%" "\x3F" && echo -n > (md)%basemem%+1 && echo "%argname%" > (md)%basemem%+1 && cat --locate=\x3F --replace=\x3D (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set argname= &; set "argname=%argname:~1,-1%" && echo -n > (md)%basemem%+1
+set "argext=%~x1" &; if exist argext && call Fn.11 "%argext%" "\x3F" && echo -n > (md)%basemem%+1 && echo "%argext%" > (md)%basemem%+1 && cat --locate=\x3F --replace=\x3D (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set argext= &; set "argext=%argext:~1,-1%" && echo -n > (md)%basemem%+1
 set "arg=%argname%%%argext%"
 if "%arg:~-1,1%"=="*" && if not "%~2"=="" && echo && echo Wildcard '*' allowed in last directory only => FATLSDIR.G4B /? && echo && set result=0 && goto :eof
 if "%arg:~-1,1%"=="*" && if "%~2"=="" && set "arg=%arg:~-1%" && set "z=%arg:~0,-1%" && set dir=1
@@ -570,6 +572,8 @@ if exist file && if exist KB && if not exist sfndir && debug 0
 if exist filesize && set /a filesize=%filesize:~12% > nul &; if %filesize%>=1024000 && set /a argsize=%filesize% > nul
 if exist filesize && if not %filesize%>=1024000 && set filesize=
 ## Modified to show directories without /s and if exist file (file1, or *=wcn/wcx) ; normal [not] showing of subdirs, more special with /b
+if not exist sfndir && if exist maxsize &; if exist filesize && if %filesize%>=%maxsize% && goto :floopend ! if exist argsize && if %argsize%>=%maxsize% && goto :floopend
+if not exist sfndir && if exist maxbyte && setlocal &; if exist filesize && set /a copybyt=%copybyt%+%filesize% ! set /a copybyt=%copybyt%+%argsize% &; if %copybyt%>=%maxbyte% && endlocal && goto :skipcopy ! endlocal
 if exist q && goto :floopend
 setlocal
 ## Echo sub-directory for echodir
@@ -628,7 +632,8 @@ if exist q && if %showdir%==1 && if exist sfndir && set /a msds=%msds% + 1 > nul
 if exist sfndir && goto :skip
 if exist b && goto :skipcopy
 if not exist filesize && if exist KB && set /a argsize=%argsize% * 1024 > nul
-set /a lfcs=%lfcs% + 1 > nul && set /a fcs=%fcs% + 1 > nul && set /a lcopybyt=%lcopybyt% + %argsize% > nul && set /a copybyt=%copybyt% + %argsize% > nul
+if exist maxsize &; if not %argsize%>=%maxsize% && set /a lfcs=%lfcs% + 1 > nul && set /a fcs=%fcs% + 1 > nul && set /a lcopybyt=%lcopybyt% + %argsize% > nul && set /a copybyt=%copybyt% + %argsize% > nul
+if not exist maxsize &; set /a lfcs=%lfcs% + 1 > nul && set /a fcs=%fcs% + 1 > nul && set /a lcopybyt=%lcopybyt% + %argsize% > nul && set /a copybyt=%copybyt% + %argsize% > nul
 :skipcopy
 if exist sfndir && goto :skip
 ## After a filename one more shift because of filesize
@@ -880,11 +885,9 @@ set "cmdline=%source%%%sd%/%arg%" &; echo -e "%cmdline%" | set cmdline= &; set "
 if not exist w && if %cmdlen%>=261 && call :pager "[omit %cmdline%]" "2" &; echo -e $[0x0F]Error: commandline is too long && echo omit "%cmdline%" && echo && setlocal && set /a linenum=%pagestat:~8%+1 > nul &; endlocal && set pagestat=%pagestat:~0,8%%%linenum% && set cmdline= && set cmdlen= && goto :skip1
 if exist w && if %cmdlen%>=261 && call :pager "[omit %cmdline%]" "2" &; echo $[0x0F]Error: commandline is too long && echo omit "%cmdline%" && echo && setlocal && set /a linenum=%pagestat:~8%+1 > nul &; endlocal && set pagestat=%pagestat:~0,8%%%linenum% && set cmdline= && set cmdlen= && goto :skip1
 set cmdline= && set cmdlen=
-if %equation%==Y && echo -n > (md)%basemem%+1
-if %equation%==Y && echo "%arg%" > (md)%basemem%+1
-if %equation%==Y && cat --locate=\x3F --replace=\x3D (md)%basemem%+1 > nul
-if %equation%==Y && cat (md)%basemem%+1 | set arg= &; set "arg=%arg:~1,-1%"
-if %equation%==Y && echo -n > (md)%basemem%+1
+if %equation%==Y && echo -n > (md)%basemem%+1 && echo "%arg%" > (md)%basemem%+1 && cat --locate=\x3F --replace=\x3D (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set arg= &; set "arg=%arg:~1,-1%" && echo -n > (md)%basemem%+1
+if %equation%==Y && echo -n > (md)%basemem%+1 && echo "%argname%" > (md)%basemem%+1 && cat --locate=\x3F --replace=\x3D (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set argname= &; set "argname=%argname:~1,-1%" && echo -n > (md)%basemem%+1
+if %equation%==Y && echo -n > (md)%basemem%+1 && echo "%argext%" > (md)%basemem%+1 && cat --locate=\x3F --replace=\x3D (md)%basemem%+1 > nul && cat (md)%basemem%+1 | set argext= &; set "argext=%argext:~1,-1%" && echo -n > (md)%basemem%+1
 if exist file1 && if not %case% "%arg%"=="%file1%" && goto :skip1
 if "%sourceok%"=="NTFS" && if not "%NTFS%"=="/$" && if "%arg:~0,1%"=="$" && goto :skip1
 if not exist LF && if /i "%arg%"=="lost+found" && goto :skip1
@@ -919,7 +922,7 @@ if exist SFN && if %files%==1 && if not exist fulldir && call :lfncatch "%arg%"
 if exist SFN && if %lfncatch%==1 && if %files%==1 && echo -n > (md)%basemem%+1
 if exist SFN && if %files%==1 && if not exist fulldir && if %lfncatch%==1 && call :lfn2sfn "%arg%"
 if exist SFN && if %files%==1 && if not exist fulldir && set /u sfnfile=%sfnfile% && if not exist sfnfile && set /u sfnfile=%arg%
-if %subdir%==1 && if %nulsize%==0 && if exist y && if "%y:~1,1%"=="-" && setlocal && set "argname=%~n1" && set "argext=%~x1" && set "sd=%arg%" && set gotomsg= && call :testydir "goto :skip1" &; endlocal && set "gotomsg=%gotomsg%" &; %gotomsg%
+if %subdir%==1 && if %nulsize%==0 && if exist y && if "%y:~1,1%"=="-" && setlocal && set "argname=%argname%" && set "argext=%argext%" && set "sd=%arg%" && set gotomsg= && call :testydir "goto :skip1" &; endlocal && set "gotomsg=%gotomsg%" &; %gotomsg%
 if not exist f && if %subdir%==1 && if %nulsize%==0 && if not "%sourceok%"=="NTFS" && if not exist z && if exist y && if not "%y:~1,1%"=="-" && goto :lssubdir
 if not exist f && if %subdir%==1 && if %nulsize%==0 && if not "%sourceok%"=="NTFS" && if exist z && goto :lssubdir
 if not exist f && if %subdir%==1 && if %nulsize%==0 && if not "%sourceok%"=="NTFS" && if %s:~0,2%==/s && goto :lssubdir
@@ -958,6 +961,8 @@ if not exist sd && if "%sourceok%"=="NTFS" && if %nulsize%==0 &; ls %source%/"%a
 set nulsize=
 ## Messages and skip1 if needed
 if exist casearg && set %casearg% "fulldir=%fulldir%" && set %casearg% sfndir=%sfndir% && set %casearg% sfnfile=%sfnfile% && set %casearg% "arg=%arg%" && set %casearg% sdsfn=%sdsfn% && set %casearg% "sd=%sd%"
+if exist maxsize &; if exist argsize && if %argsize%>=%maxsize% && goto :lloopend ! if exist filesize && if %filesize%>=%maxsize% && goto :lloopend
+if not exist sfndir && if not exist fulldir && if exist maxbyte && setlocal &; if exist filesize && set /a copybyt=%copybyt%+%filesize% ! set /a copybyt=%copybyt%+%argsize% &; if %copybyt%>=%maxbyte% && endlocal && goto :skip1 ! endlocal
 if exist q && if %showdir%==1 && if exist fulldir && set /a msds=%msds%+1 > nul && set /a lmsds=%lmsds%+1 > nul && goto :skip1
 if exist q && if %files%==1 && if not exist fulldir && goto :lloopend
 if not exist SFN && echo -n > (md)%basemem%+1
@@ -1016,7 +1021,8 @@ if %emdirfil%==1 && set /a sdsk=%sdsk%+1 > nul && goto :skip1
 :lloopend
 if exist sfndir && goto :skip1
 if exist fulldir && goto :skip1
-if %files%==1 && set /a lfcs=%lfcs%+1 > nul && set /a fcs=%fcs%+1 > nul && set lflag=1 && set /a lcopybyt=%lcopybyt%+%argsize% > nul && set /a copybyt=%copybyt%+%argsize% > nul
+if %files%==1 &; if exist maxsize && if not %argsize%>=%maxsize% && set /a lfcs=%lfcs%+1 > nul && set /a fcs=%fcs%+1 > nul && set /a lcopybyt=%lcopybyt%+%argsize% > nul && set /a copybyt=%copybyt%+%argsize% > nul
+if %files%==1 &; if not exist maxsize && set /a lfcs=%lfcs%+1 > nul && set /a fcs=%fcs%+1 > nul && set /a lcopybyt=%lcopybyt%+%argsize% > nul && set /a copybyt=%copybyt%+%argsize% > nul
 :skip1
 shift
 set line=
@@ -1056,8 +1062,8 @@ if not exist q && if exist s && if not exist LF && if /i "%fulldir%"=="lost+foun
 if not exist SFN && if exist q && if not exist LF && if /i "%fulldir%"=="lost+found" && if not %lfncatch%==1 && goto :lsendloc
 if exist SFN && if not exist q && if exist s && if not exist LF && if /i "%fulldir%"=="lost+found" && call :pager "Skip directory lost_f~1" &; echo Skip directory lost_f~1 && setlocal && set /a linenum=%pagestat:~8%+1 > nul &; endlocal && set pagestat=%pagestat:~0,8%%%linenum% && goto :lsendloc
 :mdall
-if exist z && if exist s && set gotomsg= &; setlocal && set /u "argname=%~n1" && set /u "argext=%~x1" && call :testzdir "goto :lsendloc" "set arg=%sd%/%fulldir%" &; endlocal && set "gotomsg=%gotomsg%"
-if exist z && if not exist s && set gotomsg= &; setlocal && set /u "argname=%~n1" && set /u "argext=%~x1" && call :testzdir "goto :lsendloc" &; endlocal && set "gotomsg=%gotomsg%"
+if exist z && if exist s && set gotomsg= &; setlocal && set /u "argname=%argname%" && set /u "argext=%argext%" && call :testzdir "goto :lsendloc" "set arg=%sd%/%fulldir%" &; endlocal && set "gotomsg=%gotomsg%"
+if exist z && if not exist s && set gotomsg= &; setlocal && set /u "argname=%argname%" && set /u "argext=%argext%" && call :testzdir "goto :lsendloc" &; endlocal && set "gotomsg=%gotomsg%"
 if exist z && if exist gotomsg &; %gotomsg%
 if not exist SFN && if exist y && if not "%y:~1,1%"=="-" && set gotomsg= && setlocal && set dir= && call :testydir "goto :lskipmcd" "set %casearg% sd=%sd%/%fulldir%" &; endlocal && set "gotomsg=%gotomsg%" &; if exist gotomsg && set z= && %gotomsg%
 if exist SFN && if exist y && if not "%y:~1,1%"=="-" && set gotomsg= && setlocal && set dir= && call :testydir "goto :lskipmcd" "set /u sd=%sdsfn%/%sfndir%" &; endlocal && set "gotomsg=%gotomsg%" &; if exist gotomsg && %gotomsg%
@@ -1094,11 +1100,6 @@ shift
 goto :lscopy
 ::
 :prsname1
-echo -n > (md)%basemem%+1
-echo "%name1%" > (md)%basemem%+1
-cat --locate=\x3D --replace=\x3F (md)%basemem%+1 > nul
-cat (md)%basemem%+1 | set name1= &; set "name1=%name1:~1,-1%"
-echo -n > (md)%basemem%+1
 if "%name1:~0,1%"=="*" && set "name1=*" && set "wcn=*" && goto :eof
 if "%name1:~-1,1%"=="*" && call Fn.11 "%name1:~0,-1%" "*" || set "name1=%name1:~0,-1%" && set "wcn=*" && goto :eof
 if "%name1:~1,1%"=="*" && set "name1=%name1:~0,1%" && set "wcn=*" && goto :eof
@@ -1120,11 +1121,6 @@ if "%name1:~16,1%"=="*" && set "name1=%name1:~0,16%" && set "wcn=*" && goto :eof
 goto :eof
 ::
 :prsext1
-echo -n > (md)%basemem%+1
-echo "%ext1%" > (md)%basemem%+1
-cat --locate=\x3D --replace=\x3F (md)%basemem%+1 > nul
-cat (md)%basemem%+1 | set ext1= &; set "ext1=%ext1:~1,-1%"
-echo -n > (md)%basemem%+1
 if "%ext1:~1,1%"=="*" && set ext1=* && set wcx=* && goto :eof
 if "%ext1:~-1,1%"=="*" && call Fn.11 "%ext1:~0,-1%" "*" || set "ext1=%ext1:~0,-1%" && set "wcx=*" && goto :eof
 if "%ext1:~2,1%"=="*" && set "ext1=%ext1:~0,2%" && set wcx=* && goto :eof
@@ -1241,7 +1237,6 @@ goto :eof
 ::
 :testext1
 ## Only ls-spaces '\ ' allowed in ext1
-## '=' was converted to '?', so ext1 can not carry '='
 set gotomsg=
 set "message=%~1"
 if "%ext1%"=="*" && goto :eof
@@ -1300,7 +1295,6 @@ set zdirlen=%@retval%
 set /a zdirlen=%zdirlen% > nul
 echo -n > (md)%basemem%+1
 write (md)%basemem%+1 %arg%\0 > nul
-if exist message2 && cat --locate=\x3D --replace=\x3F (md)%basemem%+1 > nul
 if exist message2 && cat --locate=\x2F (md)%basemem%+1 > nul
 set skipbyt=%?%
 if exist message2 && set /a skipbyt=%skipbyt% + 1 > nul
@@ -1392,7 +1386,7 @@ if %subdir%==0 && set tildemsg= && setlocal && set /A mdmem=%basemem% + 11 > nul
 if %subdir%==0 && endlocal && set tildemsg=%tildemsg% &; if %tildemsg%==Y && set /a tildenum=%tildenum% + 1 > nul && goto :tildenum
 if %subdir%==1 && if "%arg%"=="%fulldir%" && set tildemsg= && call :sfnpath
 if %subdir%==1 && if "%arg%"=="%fulldir%" && if %tildemsg%==Y && set /a tildenum=%tildenum% + 1 > nul && goto :tildenum
-## Tested with position 13300
+## Tested with position13300
 if %subdir%==0 && set zero= && setlocal && set /A mdmem=%basemem% + 11 > nul &; cat --skip=14001 --locate=\x00 --length=1 (md)%mdmem%+28 > nul || set "zero=N" && echo position 14001 not 00 && pause Press key to continue (TESTMODE)
 if %subdir%==0 && if %zero%==N && echo -n > (md)%mdmem%+28
 if %subdir%==0 && endlocal
@@ -1672,6 +1666,7 @@ set /A solution=%calcula% / %divider% + %divideok% > nul
 set /a solution=%solution%
 :enddivid
 endlocal && set solution=%solution%
+pause %0 solution=%solution%
 goto :eof
 ::
 :division
@@ -1693,7 +1688,7 @@ if exist device && echo -n > (md)%mdbase%+1
 if exist device && if %fatdev%==Y &; fat info %device% > (md)%mdbase%+1
 if exist device && cat --locate="drive space.\x0A" (md)%mdbase%+1 > nul &; set /A devspace=%?% > nul
 if exist device && if exist devspace && cat --locate=\x0A --length=%devspace% (md)%mdbase%+1 > nul &; set /A devstart=%?%+1 > nul
-if exist device && if exist devstart && cat --skip=%devstart% --locate=\x20KB\x20 --length=13 (md)%mdbase%+1 > nul &; set /A KB=%?% > nul
+if exist device && if exist devstart && cat --skip=%devstart% --locate=\x20KB\x20 --length=14 (md)%mdbase%+1 > nul &; set /A KB=%?% > nul
 if exist device && set /A freelen=%KB%-%devstart% > nul
 if exist device && cat --skip=%devstart% --length=%freelen% (md)%mdbase%+1 | set /a totalKB=
 set freelen= && set KB=
@@ -1707,7 +1702,7 @@ endlocal && set fatdev=%fatdev% && set freeKB=%freeKB% && set totalKB=%totalKB% 
 setlocal && set *
 set /a number=%~1 &; if not exist number && endlocal && set result= && goto :eof
 set t=%~2 &; if not exist t && set t=,
-if %number%<=999 && set result=%number% ! if %number%<=9999 && set result=%number:~0,1%%%t%%%number:~1% ! if %number%<=99999 && set result=%number:~0,2%%%t%%%number:~2% ! if %number%<=999999 && set result=%number:~0,3%%%t%%%number:~3% ! if %number%<=9999999 && set result=%number:~0,1%%%t%%%number:~1,3%%%t%%%number:~4% ! if %number%<=99999999 && set result=%number:~0,2%%%t%%%number:~2,3%%%t%%%number:~5% ! if %number%<=999999999 && set result=%number:~0,3%%%t%%%number:~3,3%%%t%%%number:~6,3% ! if %number%<=9999999999 && set result=%number:~0,1%%%t%%%number:~1,3%%%t%%%number:~4,3%%%t%%%number:~7,3% ! if %number%<=99999999999 && set result=%number:~0,2%%%t%%%number:~2,3%%%t%%%number:~5,3%%%t%%%number:~8,3% ! if %number%<=999999999999 && set result=%number:~0,3%%%t%%%number:~3,3%%%t%%%number:~6,3%%%t%%%number:~9,3% ! set result=
+if %number%<=999 && set result=%number% ! if %number%<=9999 && set result=%number:~0,1%%%t%%%number:~1% ! if %number%<=99999 && set result=%number:~0,2%%%t%%%number:~2% ! if %number%<=999999 && set result=%number:~0,3%%%t%%%number:~3% ! if %number%<=9999999 && set result=%number:~0,1%%%t%%%number:~1,3%%%t%%%number:~4% ! if %number%<=99999999 && set result=%number:~0,2%%%t%%%number:~2,3%%%t%%%number:~5% ! if %number%<=999999999 && set result=%number:~0,3%%%t%%%number:~3,3%%%t%%%number:~6,3% ! if %number%<=9999999999 && set result=%number:~0,1%%%t%%%number:~1,3%%%t%%%number:~4,3%%%t%%%number:~7,3% ! if %number%<=99999999999 && set result=%number:~0,2%%%t%%%number:~2,3%%%t%%%number:~5,3%%%t%%%number:~8,3% ! if %number%<=999999999999 && set result=%number:~0,3%%%t%%%number:~3,3%%%t%%%number:~6,3%%%t%%%number:~9,3% ! if %number%<=9999999999999 && set result=%number:~-13,1%%%t%%%number:~-12,3%%%t%%%number:~-9,3%%%t%%%number:~-6,3%%%t%%%number:~-3,3% ! set result=
 endlocal && set result=%result%
 goto :eof
 ::
@@ -1861,14 +1856,14 @@ if "%~1"=="smallhelp" && echo FATLSDIR.G4B [--mdbase=sector] [DEVICE][/PATH/][FI
 if "%~1"=="smallhelp" && echo General switches: /s[:n] /o:d|f /b /w:[n] /p /q /[-]x:~ /[-]y:DIR
 if "%~1"=="smallhelp" && echo FAT Directory Parser Switches: /a:[-]darsh /l /f /sfn[:]@
 if "%~1"=="smallhelp" && echo LS Directory Parser Switches: /lfn|/sfn /a:[-]d /l|u /f /$ /l+f
-if "%~1"=="smallhelp" && echo Special Switches: /nocase /dirsize:n /maxfiles:N /maxbyte:n /size:n
+if "%~1"=="smallhelp" && echo Special Switches: /nocase /dirsize:n /maxfiles:N /maxbyte:n /size:n /maxsize:n
 if "%~1"=="smallhelp" && echo Example FATLSDIR.G4B
 if "%~1"=="smallhelp" && echo Example FATLSDIR.G4B /b /s /p
 if "%~1"=="smallhelp" && echo Example FATLSDIR.G4B /w /s
 if "%~1"=="smallhelp" && echo Example FATLSDIR.G4B (hd0,0)/WINDOWS/MS*.DLL /s
 if "%~1"=="smallhelp" && echo Example FATLSDIR.G4B (hd0,0)/Program\ Files/ /dirsize:4 /a:-d /s /f /lfn && goto :eof
 clear && pager on
-echo FATLSDIR.G4B v0.2 (20250730), by deomsh
+echo FATLSDIR.G4B v0.3 (20270101), by deomsh
 echo Functions: front-end for Grubutil 'FAT' function 'dir' or for 'ls'
 echo FATLSDIR.G4B [--mdbase=sector] [DEVICE][/PATH/][FILE] switches
 echo FATLSDIR.G4B /? (this screen)
@@ -1935,13 +1930,14 @@ echo *  Case-sensitive in PATH/FILE and /[-]x: and /[-]y: with EXT2/3/4/ReIseR(2
 echo ** LFN in PATH/FILE with spaces between "quotes" or use escaped '\ ' ('\=' too)
 echo 3* (Self-declared) Experts only! $-(meta)files can grow above 4GB && echo
 if not exist @uefi && setlocal && set * && call :lastkey &; if not %lastkey%==0x51 && if not %lastkey%==0x71 && endlocal ! endlocal && goto :eov
-echo Special Switches: /nocase /dirsize:n /maxfiles:N /maxbyte:n /size:n
+echo Other Switches: /nocase /semicol /dirsize:n /maxfiles:N /maxbyte:n /[max]size:n
 echo /nocase = set case-sensitive File Systems to case-insensitive
 echo /semicol = do not remove file-number suffixes, on ISO-9660 and UDF only
 echo /dirsize:N = max number of files parsed in each directory. Takes 'Nk' too
 echo /maxfiles:N = max total number of files parsed - takes 'Nk' & 'Nm' too
 echo /maxbyte:n = max total bytes parsed - takes 'nk' bytes and 'nm' bytes too
 echo /size:n = only files with filesize 'n' bytes showed - takes 'nk/nm' bytes too *
+echo /maxsize:n = only files with filesize <=n bytes showed - takes 'nk/nm' bytes *
 echo *  /a:-d is auto-set (not working with: /a:[-]d[-]a[-]r[-]s[-]h and /a:[-]d)
 if not exist @uefi && setlocal && set * && call :lastkey &; if not %lastkey%==0x51 && if not %lastkey%==0x71 && endlocal ! endlocal && goto :eov
 echo
@@ -1972,6 +1968,7 @@ echo Example FATLSDIR.G4B "(hd0,0)/Program Files/" /maxfiles:2000 /s /lfn
 echo Example FATLSDIR.G4B (hd0,0) /maxbyte:64m /s
 echo Example FATLSDIR.G4B (hd0,0)/WINDOWS/ /size:0 /s /lfn
 ::
+## NOTFOUND=> bug with Debug only [count lines with '#' or '::' before too?]
 :eov
 goto :end
 ::
