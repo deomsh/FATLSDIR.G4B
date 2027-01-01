@@ -116,36 +116,43 @@ First published version
 ### SCREENSHOTS
 ![TEXTSTAT G4B FATLSDIR G4B](https://github.com/user-attachments/assets/0b0c08dd-3bac-49fb-9d06-e5f50f27f8cb)
 
-FAT and ls directory parsing on ROOT (switch /lfn needed on fat only)
+#### FAT and ls directory parsing on ROOT (switch /lfn needed on fat only)
 
 ![FATLSDIR G4B use on root, with -s, and -s   -lfn on FAT12 I](https://github.com/user-attachments/assets/861ccca4-4a77-4137-9548-2b933c46bddc)
 
-Uses of switch /w (length of line 80 chars only - textmode or 640x480)
+#### Uses of switch /w (length of line 80 chars only - textmode or 640x480)
 
 ![FATLSDIR G4B use of wide (-w) and -s II](https://github.com/user-attachments/assets/04e46e51-ca9e-4a34-9b6d-577b5d460622)
 
 ![FATLSDIR G4B use of wide (-w) and -s and -lfn III](https://github.com/user-attachments/assets/0325ea03-7bd0-44f7-a8f1-3bfa3f01069c)
 
-More advanced use of switch /s with /s:n (max directory depth is 18 directories)
+#### More advanced use of switch /s with /s:n (max directory depth is 18 directories)
 
 ![FATLSDIR G4B use of wide (-w) and -s=1 and -s=2 and -lfn IV](https://github.com/user-attachments/assets/f9db6b18-16af-4d27-bbed-344e0b1ed500)
 
-Use of switch /b (after Quit pager)
+#### Use of switch /b (after Quit pager)
 
 ![FATLSDIR G4B use of list (-b) after Quit VI](https://github.com/user-attachments/assets/cc6f6eeb-894a-4934-8745-d2ec7cbb3c34)
 
-Use of switch /b with /s, /lfn and sort /o:d (after Quit pager)
+#### Use of switch /b with /s, /lfn and sort /o:d (after Quit pager)
 
 ![FATLSDIR G4B use of list (-b) and -s and -lfn afte Quit V](https://github.com/user-attachments/assets/002a1366-86be-4c26-9b7f-da9b97049222)
 
-Search and parse directories with asterisk-wildcard in last directory in path together with switch /y:DIR*, also parse their sub-directories with switch /s
+#### Search and parse directories with asterisk-wildcard in last directory in path together with switch /y:DIR*, also parse their sub-directories with switch /s
 
 ![FATLSDIR G4B search directories in last directory with asterisk and with switch -y=microsoftAsterisk, -lfn and -p, without and with -s X](https://github.com/user-attachments/assets/c15e6aeb-7e1f-427f-90b1-1ed6a25ecaf6)
 
-Use of special switch /size:n to found all zerobyte-files is a directory and all sub-directories. FAT directory parsing and ls directory parsing both
+#### Use of special switch /size:n to found all zerobyte-files is a directory and all sub-directories. FAT directory parsing and ls directory parsing both
 
 ![FATLSDIR G4B use of special switch -size=n, with -s and with and without -lfn XI](https://github.com/user-attachments/assets/7982f47d-f8a5-404f-aeb3-f4ce10a631ff)
 
-Auto-switching to ls directory parsing on non-fat file systems
+#### Auto-switching to ls directory parsing on non-fat file systems
 
 ![FATLSDIR G4B auto ls directory parsing on non-fat file systems I](https://github.com/user-attachments/assets/a65ae499-cab8-4c75-92f8-d83d2c633a2f)
+
+### Bugfixes on Version 0.3:
+#### No 'overshoot' with switch /maxbyte:n anymore, also watch fix of Total space above 953GB (on fake Ramdrive)
+<img width="757" height="834" alt="afbeelding" src="https://github.com/user-attachments/assets/df7899d1-4bb3-41e5-b06d-5b84bbcd7b37" />
+
+#### ...
+
